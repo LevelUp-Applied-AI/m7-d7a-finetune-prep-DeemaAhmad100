@@ -50,9 +50,15 @@ def test_make_training_args_attributes():
     # logging cadence to every ~50 steps. The eval_strategy attribute is named
     # eval_strategy (not evaluation_strategy) in transformers>=4.41 — the
     # course pins that range in requirements.txt.
-    assert str(args.eval_strategy) == "epoch", \
+    # Use equality (not `str(...) == "epoch"`): `eval_strategy` and
+    # `save_strategy` are `IntervalStrategy` enum members whose `str()` output
+    # changed in transformers 4.57.x (returns "IntervalStrategy.EPOCH",
+    # not "epoch"). Equality works correctly because IntervalStrategy is a
+    # str subclass; the enum compares against the underlying value regardless
+    # of __str__ behavior. See pilot-learnings/module-7-week-a-eval-strategy-test-bug.md.
+    assert args.eval_strategy == "epoch", \
         f"eval_strategy must be 'epoch' (got {args.eval_strategy!r})"
-    assert str(args.save_strategy) == "epoch", \
+    assert args.save_strategy == "epoch", \
         f"save_strategy must be 'epoch' (got {args.save_strategy!r})"
     assert args.logging_steps == 50, \
         f"logging_steps must be 50 (got {args.logging_steps})"
